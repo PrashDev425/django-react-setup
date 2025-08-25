@@ -5,14 +5,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Quick-start development settings - unsuitable for production
 SECRET_KEY = 'django-insecure-5cqrn)o*f$m00wz3g$r*09q2f_!1^8&$m3%f162ps#bxyp6@iv'
+
 DEBUG = True
 ALLOWED_HOSTS = []
 
-# Serve React build assets under /assets/
+
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'frontend/build/'),  # React outputs static files here
+    os.path.join(BASE_DIR, 'static'),  # React outputs static files here
 ]
+
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # folder where all static files will be collected
 
 # Application definition
 INSTALLED_APPS = [
