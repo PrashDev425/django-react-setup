@@ -17,16 +17,16 @@ export default defineConfig(({ mode }) => {
 
     server: isDev
       ? {
-          port: 3000,
-          proxy: {
-            // Proxy API requests to Django
-            "^/api/": {
-              target: DEV_BACKEND,
-              changeOrigin: true,
-              secure: false,
-            }
-          },
-        }
+        port: 3000,
+        proxy: {
+          // Proxy API requests to Django
+          "^/api/": {
+            target: DEV_BACKEND,
+            changeOrigin: true,
+            secure: false,
+          }
+        },
+      }
       : undefined,
 
     // Production build
@@ -34,14 +34,14 @@ export default defineConfig(({ mode }) => {
     publicDir: "public",    // keep default public folder handling
 
     build: {
-      outDir: "../backend/app/frontend/build", // Django static folder
+      outDir: "../backend/app/static", // Django static folder
       assetsDir: "assets",                     // JS/CSS/images go under assets/
       emptyOutDir: true,
       rollupOptions: {
         output: {
-          entryFileNames: `assets/[name].js`,
-          chunkFileNames: `assets/[name].js`,
-          assetFileNames: `assets/[name].[ext]`,
+          entryFileNames: `assets/[name]-[hash].js`,
+          chunkFileNames: `assets/[name]-[hash].js`,
+          assetFileNames: `assets/[name]-[hash].[ext]`,
         },
       },
     },
