@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Project Manager: Django (backend) + React (frontend)
+# Project Management CLI tool: Django (backend) + React (frontend)
 # Works on macOS/Linux, and Git Bash on Windows.
 
-set -Eeuo pipefail
+# ===========================
+# Paths
+# ===========================
+backend_app_dir() { echo "$1/backend/app"; }
+backend_dir()     { echo "$1/backend"; }
+frontend_dir()    { echo "$1/frontend"; }
 
 # ===========================
 # Colors (only if TTY)
@@ -12,6 +17,15 @@ if [ -t 1 ]; then
 else
   GREEN=""; YELLOW=""; RED=""; RESET=""
 fi
+
+# ===========================
+# Banner
+# ===========================
+banner() {
+  echo -e "${YELLOW}----------------------------------------------${RESET}"
+  echo -e "${YELLOW}Project Management CLI Tool for Django + React${RESET}"
+  echo -e "${YELLOW}----------------------------------------------${RESET}"
+}
 
 # ===========================
 # Helpers
@@ -92,13 +106,6 @@ deactivate_venv() {
 }
 
 # ===========================
-# Paths
-# ===========================
-backend_app_dir() { echo "$1/backend/app"; }
-backend_dir()     { echo "$1/backend"; }
-frontend_dir()    { echo "$1/frontend"; }
-
-# ===========================
 # Install Dependencies
 # ===========================
 install_backend() {
@@ -157,13 +164,14 @@ freeze_requirements() {
   log_success "Dependencies frozen to backend/app/requirements.txt"
 }
 
-# ===========================
+# ==============================
 # Navigation (read-only helpers)
-# ===========================
+# ==============================
 go_backend() {
   local root="$1"
   local bapp; bapp="$(backend_app_dir "$root")"
   if [ -d "$bapp" ]; then
+    cd $bapp
     log_success "Backend folder exists ($bapp)"
     activate "$(backend_dir "$root")"
   else
@@ -176,6 +184,7 @@ go_frontend() {
   local root="$1"
   local fdir; fdir="$(frontend_dir "$root")"
   if [ -d "$fdir" ]; then
+    cd $fdir
     log_success "Frontend folder exists ($fdir)"
   else
     log_error "frontend folder not found"
@@ -186,6 +195,7 @@ go_frontend() {
 go_root() {
   local root="$1"
   if [ -d "$root" ]; then
+    cd $root
     log_success "Project root: $root"
   else
     log_error "Root not found: $root"
@@ -206,7 +216,7 @@ run_backend() {
   ensure_cmd python
   [ -f "$bapp/manage.py" ] || { log_error "manage.py not found in backend/app"; return 1; }
 
-  with_dir "$bapp" python manage.py runserver "0.0.0.0:${port}"
+  with_dir "$bapp" python manage.py runserver "127.0.0.1:${port}"
 }
 
 run_frontend() {
@@ -268,6 +278,7 @@ project() {
   root="$(detect_root)"
 
   if [ $# -eq 0 ]; then
+    banner   
     usage
     return 0
   fi
@@ -286,8 +297,8 @@ project() {
       -rb|--run-backend)        shift; run_backend "$root" "${1:-8000}"; set -- "$@" ;;
       -rf|--run-frontend)       run_frontend "$root" ;;
       -br|--build-react)        react_build "$root" ;;
-      -h|--help)                usage; return 0 ;;
-      *)                        log_error "Unknown option: $1"; usage; return 2 ;;
+      -h|--help)                banner; usage; return 0 ;;
+      *)                        log_error "Unknown option: $1"; usage;;
     esac
     shift || true
   done
